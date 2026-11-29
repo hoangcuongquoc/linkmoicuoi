@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#8e1b1f" />
+  <title>Quản lý khách mời</title>
+  <link rel="icon" href="images/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Pinyon+Script&family=Great+Vibes&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --red: #8e1b1f; --red-2: #a8282c; --red-dark: #5c0f12; --red-tint: #fbefed;
+      --gold: #b08a3a; --gold-light: #e3c77c; --gold-soft: rgba(176,138,58,.35);
+      --cream: #fdf8f3; --paper: #fffdfa; --ink: #45383a; --soft: #8a7473; --line: #ecdcd3;
+      --ok: #3f7a55; --ok-tint: #edf6f0;
+      --f-sans: "Be Vietnam Pro", system-ui, sans-serif;
+      --f-serif: "Cormorant Garamond", Georgia, serif;
+      --f-name: "Pinyon Script", "Great Vibes", cursive;
+      --f-hand: "Great Vibes", cursive;
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font: 15px/1.5 var(--f-sans); color: var(--ink);
+      background:
+        radial-gradient(ellipse at 0% 0%, rgba(227,199,124,.18), transparent 50%),
+        radial-gradient(ellipse at 100% 30%, rgba(168,40,44,.08), transparent 45%),
+        var(--cream);
+      min-height: 100vh; -webkit-font-smoothing: antialiased;
+    }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 0 16px 80px; }
+
+    /* ---------- Đầu trang ---------- */
+    .hero {
+      position: relative; overflow: hidden; color: #fff7ee; text-align: center;
+      background: radial-gradient(ellipse at 50% 0%, #b3302f 0%, var(--red) 45%, var(--red-dark) 100%);
+      padding: 34px 16px 74px; border-bottom: 1px solid var(--gold);
+    }
+    .hero::before, .hero::after {
+      content: ""; position: absolute; inset: 12px; border: 1px solid rgba(227,199,124,.55); border-radius: 14px; pointer-events: none;
+    }
+    .hero::after { inset: 17px; border-color: rgba(227,199,124,.22); }
+    .mono {
+      width: 70px; height: 70px; margin: 0 auto 10px; border-radius: 50%;
+      display: grid; place-items: center; border: 1px solid var(--gold-light);
+      font-family: var(--f-hand); font-size: 34px; color: var(--gold-light); background: rgba(0,0,0,.12);
+    }
+    .hero h1 { font-family: var(--f-name); font-weight: 400; font-size: clamp(40px, 9vw, 58px); line-height: 1.1; color: #fff3e3; }
+    .hero .names { font-family: var(--f-serif); font-size: 15px; letter-spacing: .32em; text-transform: uppercase; color: var(--gold-light); margin-top: 6px; }
+    .hero .names em { font-family: var(--f-hand); font-style: normal; letter-spacing: 0; font-size: 22px; margin: 0 .3em; text-transform: none; }
+    .hero .date { font-size: 12.5px; letter-spacing: .18em; opacity: .85; margin-top: 4px; }
+
+    /* Thống kê */
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: -46px auto 22px; position: relative; z-index: 1; max-width: 640px; }
+    .stat {
+      background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 14px 10px; text-align: center;
+      box-shadow: 0 10px 26px rgba(92,15,18,.10);
+    }
+    .stat b { display: block; font-family: var(--f-serif); font-size: 34px; font-weight: 600; line-height: 1; color: var(--red); }
+    .stat span { font-size: 11.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--soft); }
+    .stat.sent b { color: var(--ok); }
+    .stat.wait b { color: var(--gold); }
+
+    /* ---------- Khung chung ---------- */
+    .grid { display: grid; grid-template-columns: 360px 1fr; gap: 20px; align-items: start; }
+    @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+    .card { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; box-shadow: 0 6px 20px rgba(92,15,18,.05); }
+    .card + .card { margin-top: 16px; }
+    .card-title { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .card-title h2 { font-family: var(--f-serif); font-size: 21px; font-weight: 600; color: var(--red); letter-spacing: .02em; }
+    .card-title .ico { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--red-tint); color: var(--red); flex: none; }
+    .card-title .ico svg { width: 16px; height: 16px; }
+    .hint { font-size: 12.5px; color: var(--soft); margin: -6px 0 12px; }
+    .hint code { background: var(--red-tint); color: var(--red); padding: 1px 5px; border-radius: 5px; font-size: 12px; }
+
+    label.f { display: block; font-size: 12px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--soft); margin-bottom: 12px; }
+    .f input, .f select, .f textarea, .search input {
+      display: block; width: 100%; margin-top: 6px; padding: 11px 12px; border-radius: 11px;
+      border: 1px solid var(--line); background: #fff; font-size: 15px; letter-spacing: 0; text-transform: none; color: var(--ink);
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .f textarea { resize: vertical; min-height: 120px; line-height: 1.55; }
+    .f input:focus, .f select:focus, .f textarea:focus, .search input:focus { outline: none; border-color: var(--red-2); box-shadow: 0 0 0 3px rgba(168,40,44,.12); }
+    .row2 { display: grid; grid-template-columns: 120px 1fr; gap: 10px; }
+
+    /* Xem trước tên trên thiệp */
+    .preview {
+      text-align: center; padding: 16px 12px 14px; margin: 4px 0 14px; border-radius: 14px;
+      background: linear-gradient(160deg, #fff8f1, var(--red-tint)); border: 1px dashed var(--gold-soft);
+    }
+    .preview small { font-size: 10.5px; letter-spacing: .3em; text-transform: uppercase; color: var(--soft); }
+    .preview p { font-family: var(--f-name); font-size: 30px; line-height: 1.3; color: var(--red); min-height: 40px; overflow-wrap: anywhere; }
+    .preview p.empty { color: #cdb8b2; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 11px 18px; border-radius: 99px; border: 1px solid var(--red); background: var(--red); color: #fff7ee;
+      font-weight: 500; font-size: 14px; transition: background .2s, transform .15s, box-shadow .2s;
+    }
+    .btn:hover { background: var(--red-2); box-shadow: 0 6px 16px rgba(142,27,31,.22); }
+    .btn:active { transform: scale(.97); }
+    .btn.ghost { background: transparent; color: var(--red); }
+    .btn.ghost:hover { background: var(--red-tint); box-shadow: none; }
+    .btn.gold { background: var(--gold); border-color: var(--gold); }
+    .btn.block { width: 100%; }
+    .btn svg { width: 16px; height: 16px; }
+    .btns { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    /* ---------- Danh sách ---------- */
+    .list-head { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+    .search { flex: 1 1 220px; position: relative; }
+    .search input { margin: 0; padding-left: 38px; }
+    .search svg { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: var(--soft); }
+    .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+    .chip {
+      border: 1px solid var(--line); background: #fff; border-radius: 99px; padding: 5px 13px; font-size: 13px; color: var(--soft);
+      transition: all .2s;
+    }
+    .chip b { font-weight: 600; margin-left: 4px; }
+    .chip.on { background: var(--red); border-color: var(--red); color: #fff7ee; }
+
+    .guests { list-style: none; display: grid; gap: 10px; }
+    .guest {
+      position: relative; background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px 12px 20px;
+      transition: box-shadow .2s, border-color .2s;
+    }
+    .guest::before { content: ""; position: absolute; left: 0; top: 14px; bottom: 14px; width: 4px; border-radius: 0 4px 4px 0; background: var(--gold-light); }
+    .guest.sent::before { background: var(--ok); }
+    .guest:hover { box-shadow: 0 8px 22px rgba(92,15,18,.08); border-color: #e3cdc3; }
+    .g-name { font-family: var(--f-name); font-size: 27px; line-height: 1.25; color: var(--red); overflow-wrap: anywhere; }
+    .g-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+    .tag { font-size: 11px; letter-spacing: .06em; padding: 3px 9px; border-radius: 99px; background: #f6efe4; color: #8a6a2c; white-space: nowrap; }
+    .status {
+      font-size: 11px; padding: 2px 9px; border-radius: 99px; border: 1px solid var(--gold-soft); background: #fffaf0; color: #8a6a2c; white-space: nowrap;
+    }
+    .guest.sent .status { background: var(--ok-tint); color: var(--ok); border-color: rgba(63,122,85,.3); }
+    .g-link { font-size: 12px; color: var(--soft); word-break: break-all; margin: 4px 0 10px; }
+    .g-link a { color: inherit; text-decoration: none; border-bottom: 1px dotted #c9b2ab; }
+    .g-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+    .g-actions button {
+      display: inline-flex; align-items: center; gap: 5px; padding: 6px 11px; border-radius: 99px; font-size: 12.5px;
+      border: 1px solid var(--line); background: #fff; color: var(--ink); transition: all .2s;
+    }
+    .g-actions button svg { width: 14px; height: 14px; }
+    .g-actions button:hover { border-color: var(--red-2); color: var(--red); }
+    .g-actions .primary { background: var(--red); border-color: var(--red); color: #fff7ee; }
+    .g-actions .primary:hover { background: var(--red-2); color: #fff; }
+    .g-actions .danger:hover { border-color: #c0392b; color: #c0392b; background: #fdf1ef; }
+    .g-actions .done { background: var(--ok); border-color: var(--ok); color: #fff; }
+    .g-actions .icon-only { padding: 6px 9px; }
+    .g-actions .push { margin-left: auto; }
+
+    .empty-state { text-align: center; padding: 40px 16px; color: var(--soft); border: 1px dashed var(--gold-soft); border-radius: 16px; background: rgba(255,253,250,.6); }
+    .empty-state p:first-child { font-family: var(--f-name); font-size: 32px; color: var(--red); }
+
+    .tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+    .tools .btn { font-size: 13px; padding: 10px 12px; }
+    .note { font-size: 12px; color: var(--soft); margin-top: 12px; line-height: 1.6; }
+    .file-in { display: none; }
+    .editing-bar { display: none; align-items: center; justify-content: space-between; gap: 8px; margin: -4px 0 12px; padding: 8px 12px; border-radius: 10px; background: #fff6e6; color: #8a6a2c; font-size: 13px; }
+    .editing .editing-bar { display: flex; }
+
+    .toast {
+      position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom)); transform: translate(-50%, 20px);
+      background: var(--red-dark); color: #fff7ee; padding: 10px 18px; border-radius: 99px; font-size: 13.5px;
+      box-shadow: 0 10px 26px rgba(0,0,0,.2); opacity: 0; transition: all .3s; pointer-events: none; z-index: 10; max-width: calc(100% - 32px); text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    footer { text-align: center; color: var(--soft); font-size: 12px; margin-top: 30px; }
+    footer span { font-family: var(--f-hand); font-size: 20px; color: var(--gold); }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="mono" id="mono">CH</div>
+    <h1>Quản lý khách mời</h1>
+    <p class="names" id="names"></p>
+    <p class="date" id="date"></p>
+  </header>
+
+  <div class="wrap">
+    <section class="stats" aria-label="Thống kê">
+      <div class="stat"><b id="stTotal">0</b><span>Khách mời</span></div>
+      <div class="stat sent"><b id="stSent">0</b><span>Đã gửi</span></div>
+      <div class="stat wait"><b id="stWait">0</b><span>Chưa gửi</span></div>
+    </section>
+
+    <div class="grid">
+      <!-- Cột trái: thêm khách -->
+      <div>
+        <form class="card" id="addForm" autocomplete="off">
+          <div class="card-title">
+            <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
+            <h2 id="formTitle">Thêm khách mời</h2>
+          </div>
+          <div class="editing-bar"><span>Đang sửa khách mời</span><button type="button" class="btn ghost" id="cancelEdit" style="padding:5px 12px;font-size:12.5px">Huỷ</button></div>
+          <div class="row2">
+            <label class="f">Xưng hô
+              <select id="fXung">
+                <option>Anh</option><option>Chị</option><option>Em</option><option>Bạn</option>
+                <option>Cô</option><option>Chú</option><option>Dì</option><option>Cậu</option><option>Mợ</option><option>Bác</option>
+                <option>Ông</option><option>Bà</option><option>Ông bà</option><option>Cô chú</option><option>Anh chị</option><option>Gia đình</option>
+                <option value="">(Không)</option>
+              </select>
+            </label>
+            <label class="f">Tên *<input id="fTen" required maxlength="40" placeholder="VD: Tuấn" /></label>
+          </div>
+          <div class="row2">
+            <label class="f">Kèm theo
+              <select id="fKem">
+                <option value="">—</option>
+                <option>&amp; gia đình</option>
+                <option>&amp; người thương</option>
+                <option>&amp; bạn đồng hành</option>
+                <option>&amp; các con</option>
+              </select>
+            </label>
+            <label class="f">Nhóm<input id="fNhom" list="groups" maxlength="30" placeholder="VD: Bạn bè" /></label>
+          </div>
+          <datalist id="groups"></datalist>
+          <div class="preview"><small>Trân trọng kính mời</small><p id="pv" class="empty">Tên khách</p></div>
+          <button class="btn block" type="submit" id="submitBtn">Thêm vào danh sách</button>
+        </form>
+
+        <div class="card">
+          <div class="card-title">
+            <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span>
+            <h2>Nhập nhiều khách</h2>
+          </div>
+          <p class="hint">Mỗi dòng một người. Thêm nhóm sau dấu phẩy: <code>Anh Tuấn, Bạn bè</code></p>
+          <label class="f" style="margin-bottom:10px"><textarea id="bulk" placeholder="Anh Tuấn, Bạn bè&#10;Chị Lan &amp; gia đình, Đồng nghiệp&#10;Cô chú Hùng, Họ hàng"></textarea></label>
+          <div class="btns">
+            <button class="btn" type="button" id="bulkAdd">Thêm tất cả</button>
+            <button class="btn ghost" type="button" id="importBtn">Nhập file Excel (CSV)</button>
+            <input class="file-in" type="file" id="importFile" accept=".csv,.txt,.json,text/csv,application/json" />
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H8l-4 4z"/></svg></span>
+            <h2>Mẫu lời mời</h2>
+          </div>
+          <p class="hint">Dùng khi bấm “Chép lời mời”. <code>{ten}</code> là tên khách, <code>{link}</code> là link thiệp.</p>
+          <label class="f" style="margin-bottom:10px"><textarea id="tpl" rows="5"></textarea></label>
+          <button class="btn ghost" type="button" id="tplReset" style="font-size:13px;padding:8px 14px">Dùng lại mẫu gốc</button>
+        </div>
+      </div>
+
+      <!-- Cột phải: danh sách -->
+      <div>
+        <div class="card">
+          <div class="card-title">
+            <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7.5-4.6-7.5-10.1A4.2 4.2 0 0 1 12 7.6a4.2 4.2 0 0 1 7.5 2.3C19.5 15.4 12 20 12 20z"/></svg></span>
+            <h2>Danh sách khách mời</h2>
+          </div>
+          <div class="list-head">
+            <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="Tìm tên khách…" aria-label="Tìm tên khách" /></label>
+          </div>
+          <div class="chips" id="chips"></div>
+          <ul class="guests" id="list"></ul>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></span>
+            <h2>Sao lưu &amp; xuất file</h2>
+          </div>
+          <div class="tools">
+            <button class="btn ghost" type="button" id="copyAll">Chép tất cả link</button>
+            <button class="btn ghost" type="button" id="exportCsv">Xuất file Excel</button>
+            <button class="btn ghost" type="button" id="backup">Tải bản sao lưu</button>
+            <button class="btn ghost" type="button" id="restore">Khôi phục sao lưu</button>
+            <button class="btn ghost" type="button" id="clearAll" style="color:#b03a2e;border-color:#e0b4ad">Xoá toàn bộ</button>
+          </div>
+          <p class="note">Danh sách chỉ lưu trên trình duyệt của máy này, không gửi lên mạng. Muốn dùng trên máy khác thì “Tải bản sao lưu” rồi “Khôi phục sao lưu” ở máy kia. Mỗi link chứa sẵn tên khách nên thêm khách mới không cần cập nhật trang thiệp.</p>
+        </div>
+      </div>
+    </div>
+
+    <footer><span id="footMono">C&amp;H</span><br>Trang quản lý riêng · không chia sẻ link này</footer>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/config.js"></script>
+  <script>
+  (function () {
+    const W = window.WEDDING || {};
+    const $ = (id) => document.getElementById(id);
+    const KEY = "admin-guests-v1", TPL_KEY = "admin-tpl-v1";
+    const base = location.origin + location.pathname.replace(/admin(\.html)?$/, "");
+    const party = (W.parties && W.parties[0]) || {};
+
+    // Đầu trang lấy từ cấu hình thiệp
+    const [m1 = "C", m2 = "H"] = (W.monogram || "C&H").split("&").map((s) => s.trim());
+    $("mono").textContent = m1 + m2;
+    $("footMono").textContent = W.monogram || "C&H";
+    $("names").innerHTML = "";
+    $("names").append((W.groom?.short || "") + " ", Object.assign(document.createElement("em"), { textContent: "&" }), " " + (W.bride?.short || ""));
+    $("date").textContent = [W.weekday, W.dateShort].filter(Boolean).join(" · ");
+
+    const DEFAULT_TPL =
+      `Trân trọng kính mời {ten} đến dự tiệc cưới của ${W.groom?.short || ""} & ${W.bride?.short || ""}` +
+      ` vào lúc ${party.time || ""} ${W.weekday || ""}, ngày ${W.dateShort || ""} tại ${party.place || ""}.` +
+      `\nThiệp mời: {link}`;
+
+    /* ---------- Lưu trữ ---------- */
+    const load = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } };
+    const save = () => { try { localStorage.setItem(KEY, JSON.stringify(guests)); } catch { toast("Không lưu được trên trình duyệt này"); } };
+    let guests = load(KEY, []);
+    let filter = "Tất cả", query = "", editingId = null;
+
+    /* ---------- Tạo link ---------- */
+    const clean = (s) => String(s || "").replace(/\s+/g, " ").trim();
+    const cap = (s) => (s ? s[0].toLocaleUpperCase("vi") + s.slice(1) : s);
+    const encode = (s) => {
+      let bin = "";
+      new TextEncoder().encode(s).forEach((b) => (bin += String.fromCharCode(b)));
+      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    };
+    const linkOf = (g) => base + "?to=" + encode(g.name);
+    const msgOf = (g) => ($("tpl").value || DEFAULT_TPL).replace(/\{ten\}/g, g.name).replace(/\{link\}/g, linkOf(g));
+    const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    // Tên riêng viết hoa chữ đầu mỗi từ: "nguyễn văn tuấn" → "Nguyễn Văn Tuấn"
+    const titleCase = (s) => clean(s).split(" ").map(cap).join(" ");
+    const compose = (xung, ten, kem) => cap(clean([xung, titleCase(ten), kem].filter(Boolean).join(" "))).slice(0, 60);
+    const norm = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase();
+
+    function addGuest(name, group) {
+      name = cap(clean(name)).slice(0, 60);
+      if (!name) return false;
+      if (guests.some((g) => g.name.toLowerCase() === name.toLowerCase())) return "dup";
+      guests.unshift({ id: uid(), name, group: cap(clean(group)).slice(0, 30), sent: false, at: Date.now() });
+      return true;
+    }
+
+    /* ---------- Toast & chép ---------- */
+    function toast(msg) {
+      const t = $("toast");
+      t.textContent = msg; t.classList.add("show");
+      clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 2000);
+    }
+    async function copy(text) {
+      try { await navigator.clipboard.writeText(text); return true; }
+      catch {
+        const ta = Object.assign(document.createElement("textarea"), { value: text });
+        ta.style.cssText = "position:fixed;opacity:0"; document.body.appendChild(ta); ta.select();
+        const ok = document.execCommand("copy"); ta.remove(); return ok;
+      }
+    }
+
+    /* ---------- Ô thêm khách ---------- */
+    const form = $("addForm");
+    function preview() {
+      const n = compose($("fXung").value, $("fTen").value, $("fKem").value);
+      $("pv").textContent = clean($("fTen").value) ? n : "Tên khách";
+      $("pv").classList.toggle("empty", !clean($("fTen").value));
+    }
+    ["fXung", "fTen", "fKem"].forEach((id) => $(id).addEventListener("input", preview));
+    function resetForm() {
+      editingId = null; form.reset(); form.classList.remove("editing");
+      $("formTitle").textContent = "Thêm khách mời"; $("submitBtn").textContent = "Thêm vào danh sách"; preview();
+    }
+    $("cancelEdit").onclick = resetForm;
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = compose($("fXung").value, $("fTen").value, $("fKem").value);
+      const group = $("fNhom").value;
+      if (editingId) {
+        const g = guests.find((x) => x.id === editingId);
+        if (g) { g.name = name; g.group = cap(clean(group)); }
+        save(); resetForm(); render(); toast("Đã cập nhật " + name);
+        return;
+      }
+      const r = addGuest(name, group);
+      if (r === "dup") return toast(name + " đã có trong danh sách");
+      save(); render();
+      const keepGroup = group;
+      form.reset(); $("fNhom").value = keepGroup; preview(); $("fTen").focus();
+      toast("Đã thêm " + name);
+    });
+
+    /* ---------- Nhập nhiều ---------- */
+    function addLines(lines) {
+      let added = 0, dup = 0;
+      lines.forEach((line) => {
+        if (!clean(line)) return;
+        const i = line.lastIndexOf(",");
+        const [name, group] = i > 0 ? [line.slice(0, i), line.slice(i + 1)] : [line, ""];
+        const r = addGuest(name, group);
+        if (r === true) added++; else if (r === "dup") dup++;
+      });
+      save(); render();
+      toast(`Đã thêm ${added} khách` + (dup ? `, bỏ qua ${dup} tên trùng` : ""));
+      return added;
+    }
+    $("bulkAdd").onclick = () => {
+      const lines = $("bulk").value.split(/\r?\n/);
+      if (!lines.some(clean)) return toast("Dán danh sách khách vào ô trước nhé");
+      if (addLines(lines.slice().reverse())) $("bulk").value = "";
+    };
+
+    /* ---------- File CSV / sao lưu ---------- */
+    let importMode = "csv";
+    $("importBtn").onclick = () => { importMode = "csv"; $("importFile").click(); };
+    $("restore").onclick = () => { importMode = "json"; $("importFile").click(); };
+    $("importFile").onchange = async (e) => {
+      const f = e.target.files[0]; e.target.value = "";
+      if (!f) return;
+      const text = (await f.text()).replace(/^﻿/, "");
+      if (importMode === "json" || /^\s*[\[{]/.test(text)) {
+        try {
+          const data = JSON.parse(text);
+          const list = Array.isArray(data) ? data : data.guests;
+          if (!Array.isArray(list)) throw 0;
+          if (guests.length && !confirm(`Khôi phục sẽ thay danh sách hiện tại (${guests.length} khách) bằng ${list.length} khách trong file. Tiếp tục?`)) return;
+          guests = list.filter((g) => g && g.name).map((g) => ({ id: g.id || uid(), name: cap(clean(g.name)).slice(0, 60), group: clean(g.group), sent: !!g.sent, at: g.at || Date.now() }));
+          save(); render(); toast(`Đã khôi phục ${guests.length} khách`);
+        } catch { toast("File sao lưu không đúng định dạng"); }
+        return;
+      }
+      // CSV: cột 1 là tên, cột 2 (nếu có) là nhóm; bỏ dòng tiêu đề
+      const rows = text.split(/\r?\n/).map((l) => {
+        const cells = []; let cur = "", q = false;
+        for (const ch of l) {
+          if (ch === '"') q = !q;
+          else if ((ch === "," || ch === ";" || ch === "\t") && !q) { cells.push(cur); cur = ""; }
+          else cur += ch;
+        }
+        cells.push(cur);
+        return cells.map(clean);
+      }).filter((c) => c[0] && !/^(tên|ten|name|họ tên|tên khách)$/i.test(c[0]));
+      addLines(rows.reverse().map((c) => c[0] + (c[1] && !/^https?:/.test(c[1]) ? "," + c[1] : "")));
+    };
+    const download = (name, text, type) => {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([text], { type }));
+      a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    };
+    $("exportCsv").onclick = () => {
+      if (!guests.length) return toast("Chưa có khách nào");
+      const q = (s) => '"' + String(s ?? "").replace(/"/g, '""') + '"';
+      download("khach-moi.csv", "﻿Tên khách,Nhóm,Đã gửi,Link\n" + guests.map((g) => [g.name, g.group, g.sent ? "Đã gửi" : "", linkOf(g)].map(q).join(",")).join("\n"), "text/csv;charset=utf-8");
+    };
+    $("backup").onclick = () => {
+      if (!guests.length) return toast("Chưa có khách nào");
+      download("sao-luu-khach-moi.json", JSON.stringify({ guests, savedAt: new Date().toISOString() }, null, 1), "application/json");
+    };
+    $("copyAll").onclick = async () => {
+      const list = visible();
+      if (!list.length) return toast("Chưa có khách nào");
+      if (await copy(list.map((g) => g.name + ": " + linkOf(g)).join("\n"))) toast(`Đã chép ${list.length} link`);
+    };
+    $("clearAll").onclick = () => {
+      if (!guests.length) return;
+      if (!confirm(`Xoá toàn bộ ${guests.length} khách mời trên máy này? Không thể hoàn tác (trừ khi bạn đã tải bản sao lưu).`)) return;
+      guests = []; save(); render(); toast("Đã xoá toàn bộ danh sách");
+    };
+
+    /* ---------- Mẫu lời mời ---------- */
+    $("tpl").value = load(TPL_KEY, DEFAULT_TPL);
+    $("tpl").addEventListener("input", () => { try { localStorage.setItem(TPL_KEY, JSON.stringify($("tpl").value)); } catch {} });
+    $("tplReset").onclick = () => { $("tpl").value = DEFAULT_TPL; try { localStorage.removeItem(TPL_KEY); } catch {} toast("Đã dùng lại mẫu gốc"); };
+
+    /* ---------- Danh sách ---------- */
+    $("q").addEventListener("input", (e) => { query = norm(e.target.value.trim()); render(); });
+    const visible = () => guests.filter((g) =>
+      (filter === "Tất cả" || (filter === "Chưa gửi" ? !g.sent : filter === "Đã gửi" ? g.sent : g.group === filter)) &&
+      (!query || norm(g.name).includes(query) || norm(g.group || "").includes(query)));
+
+    const ICON = {
+      link: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>',
+      msg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H8l-4 4z"/></svg>',
+      share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg>',
+      eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+      check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+      edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',
+      del: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>',
+    };
+    const btn = (cls, icon, text, fn) => {
+      const b = document.createElement("button");
+      b.type = "button"; if (cls) b.className = cls;
+      b.innerHTML = ICON[icon]; b.append(text); b.onclick = fn; return b;
+    };
+    const markSent = (g) => { if (!g.sent) { g.sent = true; save(); render(); } };
+
+    function render() {
+      // Thống kê
+      const sent = guests.filter((g) => g.sent).length;
+      $("stTotal").textContent = guests.length; $("stSent").textContent = sent; $("stWait").textContent = guests.length - sent;
+
+      // Gợi ý nhóm + thẻ lọc
+      const groups = [...new Set(guests.map((g) => g.group).filter(Boolean))].sort((a, b) => a.localeCompare(b, "vi"));
+      const dl = $("groups"); dl.innerHTML = "";
+      [...new Set(["Bạn bè", "Đồng nghiệp", "Họ hàng", "Hàng xóm", ...groups])].forEach((g) => dl.append(Object.assign(document.createElement("option"), { value: g })));
+      const chips = $("chips"); chips.innerHTML = "";
+      const opts = [["Tất cả", guests.length], ["Chưa gửi", guests.length - sent], ["Đã gửi", sent], ...groups.map((g) => [g, guests.filter((x) => x.group === g).length])];
+      if (!opts.some(([n]) => n === filter)) filter = "Tất cả";
+      opts.forEach(([name, n]) => {
+        const c = document.createElement("button");
+        c.type = "button"; c.className = "chip" + (filter === name ? " on" : "");
+        c.append(name, Object.assign(document.createElement("b"), { textContent: n }));
+        c.onclick = () => { filter = name; render(); };
+        chips.appendChild(c);
+      });
+
+      // Thẻ khách
+      const list = $("list"); list.innerHTML = "";
+      const items = visible();
+      if (!items.length) {
+        const li = document.createElement("li");
+        li.className = "empty-state";
+        li.innerHTML = guests.length
+          ? "<p>Không tìm thấy</p><p>Thử tìm tên khác hoặc chọn “Tất cả”.</p>"
+          : "<p>Chưa có khách mời</p><p>Thêm khách ở khung bên cạnh, mỗi người sẽ có một link thiệp riêng.</p>";
+        list.appendChild(li);
+        return;
+      }
+      items.forEach((g) => {
+        const li = document.createElement("li");
+        li.className = "guest" + (g.sent ? " sent" : "");
+        const nm = Object.assign(document.createElement("p"), { className: "g-name", textContent: g.name });
+        const top = document.createElement("div"); top.className = "g-meta";
+        top.appendChild(Object.assign(document.createElement("span"), { className: "status", textContent: g.sent ? "✓ Đã gửi" : "Chưa gửi" }));
+        if (g.group) top.appendChild(Object.assign(document.createElement("span"), { className: "tag", textContent: g.group }));
+        const url = linkOf(g);
+        const lk = document.createElement("p"); lk.className = "g-link";
+        lk.appendChild(Object.assign(document.createElement("a"), { href: url, target: "_blank", rel: "noopener", textContent: url }));
+        const act = document.createElement("div"); act.className = "g-actions";
+        act.append(
+          btn("primary", "link", "Chép link", async () => { if (await copy(url)) { toast("Đã chép link của " + g.name); markSent(g); } }),
+          btn("", "msg", "Chép lời mời", async () => { if (await copy(msgOf(g))) { toast("Đã chép lời mời gửi " + g.name); markSent(g); } }),
+        );
+        if (navigator.share) act.append(btn("", "share", "Gửi", async () => {
+          try { await navigator.share({ title: "Thiệp mời cưới", text: msgOf(g).replace(url, "").trim(), url }); markSent(g); } catch {}
+        }));
+        act.append(
+          btn("", "eye", "Xem", () => window.open(url, "_blank", "noopener")),
+          btn(g.sent ? "done" : "", "check", g.sent ? "Đã gửi" : "Đã gửi?", () => { g.sent = !g.sent; save(); render(); }),
+          btn("icon-only push", "edit", "", () => {
+            editingId = g.id; form.classList.add("editing");
+            $("fXung").value = ""; $("fKem").value = ""; $("fTen").value = g.name; $("fNhom").value = g.group || "";
+            $("formTitle").textContent = "Sửa khách mời"; $("submitBtn").textContent = "Lưu thay đổi"; preview();
+            form.scrollIntoView({ behavior: "smooth", block: "start" }); setTimeout(() => $("fTen").focus(), 350);
+          }),
+          btn("danger icon-only", "del", "", () => {
+            if (!confirm("Xoá " + g.name + " khỏi danh sách?")) return;
+            guests = guests.filter((x) => x.id !== g.id); save(); render(); toast("Đã xoá " + g.name);
+          }),
+        );
+        act.querySelector(".push").setAttribute("aria-label", "Sửa " + g.name);
+        act.querySelector(".danger").setAttribute("aria-label", "Xoá " + g.name);
+        li.append(nm, top, lk, act);
+        list.appendChild(li);
+      });
+    }
+    preview();
+    render();
+  })();
+  </script>
+</body>
+</html>

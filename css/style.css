@@ -1059,3 +1059,12 @@ button { font: inherit; cursor: pointer; }
   .cd-box b { font-size: 22px; }
   .families .family { padding: 0 4px; }
 }
+
+/* ===== Thiệp riêng: ngày, giờ, địa điểm trong thiệp to và đậm hơn cho dễ đọc ===== */
+.ev-date { font-size: clamp(14px, 4.3vw, 17px); font-weight: 600; letter-spacing: .1em; color: var(--green); margin-top: 6px; white-space: nowrap; }
+.event-info .eyebrow { font-size: 13px; font-weight: 600; letter-spacing: .2em; }
+.date-side { font-size: 13px; font-weight: 600; letter-spacing: .14em; }
+.date-year { font-size: 22px; }
+.event-info .lunar { font-size: 15px; color: var(--ink); }
+.event-info .addr { font-size: 17px; }
+.event-info .split-time { font-size: 30px; }

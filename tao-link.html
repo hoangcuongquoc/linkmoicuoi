@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Tạo link mời</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Pinyon+Script&display=swap" rel="stylesheet" />
+  <style>
+    :root { --green: #8e1b1f; --gold: #a9812f; --ink: #3d302b; --soft: #7a5f55; --line: #e6d8cf; --bg: #fbf3f0; --card: #fff; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 "Be Vietnam Pro", system-ui, sans-serif; }
+    main { max-width: 720px; margin: 0 auto; padding: 28px 16px 60px; }
+    h1 { font-family: "Pinyon Script", cursive; font-weight: 400; font-size: 40px; color: var(--green); margin: 0; text-align: center; }
+    .sub { text-align: center; color: var(--soft); font-size: 13px; margin: 4px 0 24px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+    label { font-weight: 500; font-size: 14px; display: block; margin-bottom: 6px; }
+    .hint { color: var(--soft); font-size: 12.5px; margin: 0 0 10px; }
+    textarea { width: 100%; min-height: 170px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; font: inherit; resize: vertical; }
+    textarea:focus { outline: 2px solid rgba(142,27,31,.25); border-color: var(--green); }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+    button { font: inherit; font-weight: 500; border-radius: 99px; padding: 9px 18px; border: 1px solid var(--green); background: var(--green); color: #fff; cursor: pointer; }
+    button.ghost { background: transparent; color: var(--green); }
+    button:active { transform: scale(.97); }
+    .count { color: var(--soft); font-size: 13px; margin: 22px 0 8px; }
+    ol { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+    li { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; }
+    .name { font-weight: 600; color: var(--green); }
+    .url { grid-column: 1; font-size: 12px; color: var(--soft); word-break: break-all; }
+    .url a { color: inherit; }
+    li button { grid-column: 2; grid-row: 1 / span 2; padding: 7px 14px; font-size: 13px; }
+    li button.done { background: var(--gold); border-color: var(--gold); }
+    .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 8px 16px; border-radius: 99px; font-size: 13px; opacity: 0; transition: opacity .3s; pointer-events: none; }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Tạo link mời</h1>
+  <p class="sub">Mỗi khách một link, mở ra thiệp có sẵn tên người được mời</p>
+
+  <div class="card">
+    <label for="names">Danh sách khách mời</label>
+    <p class="hint">Mỗi dòng một người, ghi đúng cách xưng hô muốn hiện trên thiệp. Ví dụ: <i>Anh Tuấn</i>, <i>Cô chú Hùng</i>, <i>Chị Lan &amp; gia đình</i>.</p>
+    <textarea id="names" placeholder="Anh Tuấn&#10;Chị Lan &amp; gia đình&#10;Cô chú Hùng"></textarea>
+    <div class="row">
+      <button type="button" id="make">Tạo link</button>
+      <button type="button" class="ghost" id="copyAll" hidden>Sao chép tất cả</button>
+      <button type="button" class="ghost" id="csv" hidden>Tải file Excel (CSV)</button>
+    </div>
+  </div>
+
+  <p class="count" id="count" hidden></p>
+  <ol id="list"></ol>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+  // Tên được mã hoá base64url ngay trong link (?to=...), thiệp tự giải mã và hiện tên
+  const base = location.origin + location.pathname.replace(/tao-link(\.html)?$/, "");
+  const encode = (s) => {
+    const bytes = new TextEncoder().encode(s);
+    let bin = "";
+    bytes.forEach((b) => (bin += String.fromCharCode(b)));
+    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  };
+  const clean = (s) => {
+    s = s.replace(/\s+/g, " ").trim().slice(0, 60);
+    return s && s[0].toLocaleUpperCase("vi") + s.slice(1);
+  };
+  const $ = (id) => document.getElementById(id);
+  let rows = [];
+
+  function toast(msg) {
+    const t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(t._h);
+    t._h = setTimeout(() => t.classList.remove("show"), 1800);
+  }
+  async function copy(text) {
+    try { await navigator.clipboard.writeText(text); return true; }
+    catch {
+      const ta = document.createElement("textarea");
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      const ok = document.execCommand("copy"); ta.remove(); return ok;
+    }
+  }
+
+  function make() {
+    const names = $("names").value.split(/\r?\n/).map(clean).filter(Boolean);
+    rows = names.map((n) => ({ name: n, url: base + "?to=" + encode(n) }));
+    const list = $("list");
+    list.innerHTML = "";
+    rows.forEach((r) => {
+      const li = document.createElement("li");
+      const name = document.createElement("span"); name.className = "name"; name.textContent = r.name;
+      const url = document.createElement("span"); url.className = "url";
+      const a = document.createElement("a"); a.href = r.url; a.target = "_blank"; a.rel = "noopener"; a.textContent = r.url;
+      url.appendChild(a);
+      const btn = document.createElement("button"); btn.type = "button"; btn.textContent = "Sao chép";
+      btn.onclick = async () => {
+        if (await copy(r.url)) { btn.textContent = "Đã chép"; btn.classList.add("done"); toast("Đã chép link của " + r.name); }
+      };
+      li.append(name, url, btn);
+      list.appendChild(li);
+    });
+    $("count").hidden = !rows.length;
+    $("count").textContent = rows.length + " link";
+    $("copyAll").hidden = $("csv").hidden = !rows.length;
+    try { localStorage.setItem("tao-link-names", $("names").value); } catch {}
+  }
+
+  $("make").onclick = make;
+  $("copyAll").onclick = async () => {
+    if (await copy(rows.map((r) => r.name + ": " + r.url).join("\n"))) toast("Đã chép " + rows.length + " link");
+  };
+  $("csv").onclick = () => {
+    const q = (s) => '"' + s.replace(/"/g, '""') + '"';
+    const text = "﻿Tên khách,Link\n" + rows.map((r) => q(r.name) + "," + q(r.url)).join("\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8" }));
+    a.download = "link-moi-khach.csv";
+    a.click();
+  };
+  try { const saved = localStorage.getItem("tao-link-names"); if (saved) { $("names").value = saved; make(); } } catch {}
+</script>
+</body>
+</html>

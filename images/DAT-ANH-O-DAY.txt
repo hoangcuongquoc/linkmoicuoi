@@ -1,0 +1,6 @@
+Đặt ảnh vào thư mục này với đúng tên file (đổi tên trong js/config.js nếu muốn):
+  cover.jpg        – ảnh tròn ở trang bìa (nên ảnh vuông)
+  chu-re.jpg       – ảnh chú rể (vuông)
+  co-dau.jpg       – ảnh cô dâu (vuông)
+  album-1.jpg ... album-6.jpg – ảnh album (ảnh 1, 4 hiển thị to)
+Nhạc nền: đặt file audio/music.mp3

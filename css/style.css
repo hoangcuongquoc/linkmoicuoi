@@ -153,17 +153,17 @@ button { font: inherit; cursor: pointer; }
 }
 .cover .eyebrow.light { color: #7a5f55; }
 /* Tên khách mời trên bìa */
-.guest-to { display: flex; flex-direction: column; align-items: center; gap: 2px; margin: -6px 0 -4px; }
+.guest-to { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: -4px 0 -2px; }
 .guest-to[hidden] { display: none; }
-.guest-to span { font-family: var(--f-sans); font-size: 10.5px; letter-spacing: .3em; text-transform: uppercase; color: #7a5f55; padding-left: .3em; }
-.guest-to b { font-family: var(--f-name); font-weight: 400; font-size: clamp(30px, 9vw, 40px); line-height: 1.25; color: var(--green); max-width: 100%; overflow-wrap: anywhere; }
-.cover.has-guest .envelope { --w: min(78vw, 330px, calc((100vh - 330px) * 1.1)); }
+.guest-to span { font-family: var(--f-sans); font-size: 14px; font-weight: 500; letter-spacing: .26em; text-transform: uppercase; color: #6b4f47; padding-left: .26em; }
+.guest-to b { font-family: var(--f-name); font-weight: 400; font-size: clamp(44px, 13vw, 58px); line-height: 1.2; color: var(--green); max-width: 100%; overflow-wrap: anywhere; }
+.cover.has-guest .envelope { --w: min(76vw, 320px, calc((100vh - 380px) * 1.1)); }
 .cover.has-guest .cover-frame { gap: 18px; }
 /* Tên khách dưới "Trân trọng kính mời" */
-.guest-line { font-family: var(--f-name); font-size: clamp(30px, 8.5vw, 38px); line-height: 1.25; color: var(--gold); margin-top: 12px; overflow-wrap: anywhere; }
+.guest-line { font-family: var(--f-name); font-size: clamp(42px, 12vw, 54px); line-height: 1.25; color: var(--gold); margin-top: 12px; overflow-wrap: anywhere; }
 .guest-line[hidden] { display: none; }
-.guest-to b.long { font-size: clamp(24px, 7vw, 32px); }
-.guest-line.long { font-size: clamp(25px, 7vw, 32px); }
+.guest-to b.long { font-size: clamp(34px, 9.5vw, 44px); }
+.guest-line.long { font-size: clamp(34px, 9.5vw, 42px); }
 .cover .lunar.light { color: rgba(122,95,85,.85); }
 .cover .btn-open {
   width: auto; padding: 12px 30px; margin-top: 6px;

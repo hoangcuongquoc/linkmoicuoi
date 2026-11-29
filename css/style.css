@@ -1068,3 +1068,8 @@ button { font: inherit; cursor: pointer; }
 .event-info .lunar { font-size: 15px; color: var(--ink); }
 .event-info .addr { font-size: 17px; }
 .event-info .split-time { font-size: 30px; }
+
+/* Thiệp riêng: tên khách dưới "Trân trọng cảm ơn" */
+.thanks-guest { font-family: var(--f-name); font-size: clamp(40px, 12vw, 56px); line-height: 1.2; color: #fff7ee; margin-top: -10px; overflow-wrap: anywhere; text-shadow: 0 2px 14px rgba(0,0,0,.18); }
+.thanks-guest.long { font-size: clamp(32px, 9vw, 42px); }
+.thanks-guest[hidden] { display: none; }

@@ -4,7 +4,7 @@
    ========================================================== */
 window.WEDDING = {
   // Số phiên bản: đổi mỗi lần cập nhật để điện thoại không dùng ảnh/nhạc cũ đã lưu
-  version: "202611291806",
+  version: "202611291816",
 
   // --- Cô dâu & chú rể ---
   groom: { short: "Quốc Cường", full: "Hoàng Quốc Cường", title: "Út Nam" },
@@ -112,13 +112,9 @@ window.WEDDING = {
     },
   },
 
-  // --- Nhạc nền: file mp3 đặt trong thư mục /audio ---
-  // Trộn ngẫu nhiên thứ tự phát mỗi lần mở thiệp, hết bài tự chuyển bài kế
+  // --- Nhạc nền: file nhạc đặt trong thư mục /audio ---
+  // Chỉ một bài thì tự phát lặp lại; nhiều bài thì trộn ngẫu nhiên, hết bài chuyển bài kế
   music: [
-    "audio/music.mp3",   // 'một đời' - 14 Casper & Bon Nghiêm
-    "audio/music-2.mp3", // 'Một Nhà' - Da LAB
-    "audio/music-5.mp3", // 'Vạn Vật Như Muốn Ta Bên Nhau' - RIO
-    "audio/music-6.mp3", // 'Gói Con Tim Làm Quà' - Bò Sữa Bay OST
-    "audio/music-7.mp3", // 'Già Cùng Nhau Là Được' - Tùng TeA ft. PC
+    "audio/young-and-beautiful.m4a", // 'Young and Beautiful' - Lana Del Rey (một bài, phát lặp lại)
   ],
 };

@@ -4,7 +4,7 @@
    ========================================================== */
 window.WEDDING = {
   // Số phiên bản: đổi mỗi lần cập nhật để điện thoại không dùng ảnh/nhạc cũ đã lưu
-  version: "202611291731",
+  version: "202611291755",
 
   // --- Cô dâu & chú rể ---
   groom: { short: "Quốc Cường", full: "Hoàng Quốc Cường", title: "Út Nam" },
@@ -99,9 +99,10 @@ window.WEDDING = {
   },
 
   // --- Google Form nhận xác nhận tham dự & lời chúc ---
-  // Xem câu trả lời: https://docs.google.com/forms/d/1UhZhrB7gyueBonM5MK9OUCgXDWC4Rkw9Eboj8Ep_dj0/edit#responses
+  // Form riêng của thiệp riêng: https://docs.google.com/forms/d/1JBRJ7eRsGqPbQbE-ygG2JhcAxrPNtvoUb7X4BcN996U/edit#responses
+  // Bảng tính câu trả lời: https://docs.google.com/spreadsheets/d/1X0H1cEWivpbI9ib5eEt5QqUgnGunOoNYhyIw7R8FVno/edit
   googleForm: {
-    action: "https://docs.google.com/forms/d/e/1FAIpQLScIwCFm4IsZNdg13RcwtucwrqaUr2zx5KyU1-N5J-A_LiKQZA/formResponse",
+    action: "https://docs.google.com/forms/d/e/1FAIpQLScgpii80nKC5a1RPGLXL_J-hr_Ee3QsQmxHtj2Wwg64i8XAFw/formResponse",
     fields: {
       name: "entry.1539461885",   // Tên của bạn
       attend: "entry.1963804841", // Bạn sẽ tham dự?

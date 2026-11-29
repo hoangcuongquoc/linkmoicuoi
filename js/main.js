@@ -133,7 +133,8 @@
     .join("");
 
   /* ---------- Dress code ---------- */
-  $("#dcColors").innerHTML = (W.dressCode?.colors || [])
+  const dcList = $("#dcColors"); // thiệp riêng không có mục dress code
+  if (dcList) dcList.innerHTML = (W.dressCode?.colors || [])
     .map((c, i) => `<li class="dc-color reveal zoom" style="--d:${i * 0.1}s">
       <span class="dc-dot" style="background:${esc(c.hex)}"></span>
       <span class="dc-name">${esc(c.name)}</span>

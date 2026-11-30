@@ -1084,3 +1084,7 @@ button { font: inherit; cursor: pointer; }
 .guest-line.long { font-size: clamp(29px, 8.2vw, 36px); }
 .thanks-guest { font-size: clamp(38px, 11vw, 48px); margin-top: -6px; }
 .thanks-guest.long { font-size: clamp(29px, 8.2vw, 36px); }
+
+/* Thiệp riêng: bỏ album nên mục lễ thành hôn nối thẳng mục Tiệc cưới, thu khoảng trống giữa hai mục */
+.sec.event:has(+ #parties) { padding-bottom: 28px; }
+#parties > .sec:first-child { padding-top: 28px; }

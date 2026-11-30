@@ -14,9 +14,10 @@
 
   --f-sans: "Be Vietnam Pro", system-ui, sans-serif;
   --f-serif: "Cormorant Garamond", Georgia, serif;
-  --f-script: "Ephesis", cursive;
-  --f-hand: "Great Vibes", cursive;
-  --f-name: "Pinyon Script", "Great Vibes", cursive;
+  /* Thiệp riêng: mọi chữ viết tay dùng chung một kiểu (Dancing Script) cho đồng bộ */
+  --f-script: "Dancing Script", cursive;
+  --f-hand: "Dancing Script", cursive;
+  --f-name: "Dancing Script", cursive;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -1088,3 +1089,10 @@ button { font: inherit; cursor: pointer; }
 /* Thiệp riêng: bỏ album nên mục lễ thành hôn nối thẳng mục Tiệc cưới, thu khoảng trống giữa hai mục */
 .sec.event:has(+ #parties) { padding-bottom: 28px; }
 #parties > .sec:first-child { padding-top: 28px; }
+
+/* ===== Thiệp riêng: một định dạng chữ thống nhất =====
+   Tiêu đề mục: Cormorant in hoa, đậm hơn, to hơn cho rõ.
+   Dòng phụ viết tay dưới tiêu đề: Dancing Script, màu đậm hơn. */
+.title h2 { font-weight: 600; font-size: 20px; letter-spacing: .22em; color: var(--green); }
+.script { font-size: 22px; color: #8a5a50; font-weight: 500; }
+.sec.dark .script { color: rgba(245,241,228,.85); }

@@ -4,7 +4,7 @@
    ========================================================== */
 window.WEDDING = {
   // Số phiên bản: đổi mỗi lần cập nhật để điện thoại không dùng ảnh/nhạc cũ đã lưu
-  version: "202611291819",
+  version: "202611301257",
 
   // --- Cô dâu & chú rể ---
   groom: { short: "Quốc Cường", full: "Hoàng Quốc Cường", title: "Út Nam" },

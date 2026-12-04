@@ -4,7 +4,7 @@
    ========================================================== */
 window.WEDDING = {
   // Số phiên bản: đổi mỗi lần cập nhật để điện thoại không dùng ảnh/nhạc cũ đã lưu
-  version: "202611301316",
+  version: "202612041859",
 
   // --- Cô dâu & chú rể ---
   groom: { short: "Quốc Cường", full: "Hoàng Quốc Cường", title: "Út Nam" },
@@ -115,6 +115,6 @@ window.WEDDING = {
   // --- Nhạc nền: file nhạc đặt trong thư mục /audio ---
   // Chỉ một bài thì tự phát lặp lại; nhiều bài thì trộn ngẫu nhiên, hết bài chuyển bài kế
   music: [
-    "audio/young-and-beautiful.m4a", // 'Young and Beautiful' - Lana Del Rey (một bài, phát lặp lại)
+    "audio/em-oi-sau-nay.m4a", // 'Em Ơi Sau Này' - Trid Minh (2024 version), một bài phát lặp lại
   ],
 };
